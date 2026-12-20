@@ -2,12 +2,12 @@ from dataclasses import dataclass
 from arq.connections import RedisSettings
 from bot.config import Settings
 from functools import lru_cache
-
+from sqlalchemy.ext.asyncio import async_sessionmaker, AsyncSession
 
 @dataclass(slots=True)
 class WorkerContext:
     settings: Settings
-    # TODO: add SQLAlchemy session factory and object storage client.
+    session_factory: async_sessionmaker[AsyncSession]
     SQLAlcheySession: Any
     ObjectStorageClient: Any
 
@@ -18,7 +18,6 @@ async def startup(ctx: dict) -> None:
 
 
 async def shutdown(ctx: dict) -> None:
-    # TODO: close DB, HTTP, and object-storage clients.
     ctx.pop("dependencies", None)
 
 @lru_cache(maxsize=1)

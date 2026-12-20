@@ -8,18 +8,12 @@ from bot.infrastructure.db.models import User
 router = Router(name=__name__)
 
 
-def _profile_text(name: str, credits: int) -> str:
-    return (
-        "👤 <b>Профиль</b>\n"
-        f"Привет, {html.escape(name)}!\n"
-        f"💳 Кредитов: <b>{credits}</b>"
-    )
-
-
 @router.message(Command("profile"))
 async def profile_handler(message: Message, user: User):
     await message.answer(
-        _profile_text(message.from_user.first_name, user.credits_balance),
+        "👤 <b>Профиль</b>\n"
+        f"Привет, {html.escape(message.from_user.first_name)}!\n"
+        f"💳 Кредитов: <b>{user.credits_balance}</b>",
         parse_mode="HTML",
         reply_markup=InlineForProfileKeyboard()
     )
