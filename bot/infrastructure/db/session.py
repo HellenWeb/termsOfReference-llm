@@ -17,22 +17,24 @@ def _register_sqlite_pragmas(engine: AsyncEngine) -> None:
         event.listen(engine.sync_engine, "connect", _set_sqlite_pragmas)
 
 
-def create_session_factory(settings: Settings) -> async_sessionmaker[AsyncSession]:
+def create_engine(settings: Settings) -> AsyncEngine:
     engine = create_async_engine(settings.database_url, pool_pre_ping=True)
     _register_sqlite_pragmas(engine)
-    return async_sessionmaker(engine, expire_on_commit=False)
+    return engine
+
+
+def create_session_factory(
+    settings: Settings,
+    *,
+    engine: AsyncEngine | None = None,
+) -> async_sessionmaker[AsyncSession]:
+    db_engine = engine or create_engine(settings)
+    return async_sessionmaker(db_engine, expire_on_commit=False)
 
 
 async def session_scope(factory: async_sessionmaker[AsyncSession]) -> AsyncIterator[AsyncSession]:
     async with factory() as session:
         yield session
-
-def create_session_factory(settings: Settings) -> async_sessionmaker[AsyncSession]:
-    engine = create_async_engine(
-        settings.database_url,
-        pool_pre_ping=True,
-    )
-    return async_sessionmaker(engine, expire_on_commit=False)
 
 
 async def init_db(settings: Settings) -> None:

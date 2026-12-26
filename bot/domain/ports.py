@@ -25,6 +25,8 @@ class CreditRepository(Protocol):
 class GenerationTaskRepository(Protocol):
     async def create(self, user_id: int, payload: dict) -> GenerationTaskData: ...
 
+    async def get_by_id(self, task_id: str) -> GenerationTaskData | None: ...
+
     async def set_status(
         self,
         task_id: str,
